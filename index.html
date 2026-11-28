@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>종합소득세 산출세액 계산기</title>
+<meta name="description" content="과세표준을 입력하면 종합소득세 기본세율표(소득세법 제55조)로 세율·누진공제·산출세액을 계산합니다.">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --text: #1f1f1c; --muted: #6b6a64;
+    --line: #e3e1da; --accent: #2f5d50; --accent-soft: #e6efeb; --input: #fffbea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614; --card: #201f1d; --text: #ecebe6; --muted: #a09e96;
+      --line: #34332f; --accent: #7fc4ac; --accent-soft: #1f2d28; --input: #2a2820;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614; --card: #201f1d; --text: #ecebe6; --muted: #a09e96;
+    --line: #34332f; --accent: #7fc4ac; --accent-soft: #1f2d28; --input: #2a2820;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 16px 56px; }
+  h1 { font-size: 1.55rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .field { display: flex; align-items: center; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; font: inherit; font-size: 1.35rem; font-variant-numeric: tabular-nums;
+    text-align: right; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--input); color: var(--text);
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .unit { color: var(--muted); }
+  .err { color: #c0392b; font-size: 0.9rem; min-height: 1.3em; margin-top: 6px; }
+  dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 12px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
+  .total span:first-child { font-weight: 700; }
+  .total span:last-child { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .formula { color: var(--muted); font-size: 0.88rem; margin-top: 10px; text-align: right; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.93rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  tr.on td { background: var(--accent-soft); font-weight: 700; }
+  .note { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+  .dl { display: inline-block; text-decoration: none; background: var(--accent); color: var(--card);
+    padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>종합소득세 산출세액 계산기</h1>
+  <p class="sub">2025년 귀속 기본세율(소득세법 제55조) 기준 · 원 미만 버림</p>
+
+  <section class="card">
+    <label for="base">과세표준</label>
+    <div class="field">
+      <input id="base" inputmode="numeric" autocomplete="off" value="60,000,000">
+      <span class="unit">원</span>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <dl>
+      <dt>적용 세율</dt><dd id="rate">–</dd>
+      <dt>누진공제</dt><dd id="ded">–</dd>
+      <div class="total"><span>산출세액</span><span id="tax">–</span></div>
+    </dl>
+    <div class="formula" id="formula"></div>
+  </section>
+
+  <section class="card">
+    <h2>종합소득세 기본세율표</h2>
+    <table>
+      <thead><tr><th>과세표준 하한</th><th>세율</th><th>누진공제</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <p class="note">엑셀의 INDEX·MATCH(근사 일치)와 같은 방식으로, 입력값 이하인 하한 중 가장 큰 구간을 적용합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>엑셀 계산기</h2>
+    <p class="note" style="margin:0 0 14px">같은 계산을 하는 엑셀 파일입니다. ‘산출세액계산기’ 시트의 B14에 과세표준을 입력하세요.</p>
+    <a class="dl" href="산출세액계산기.xlsx" download>산출세액계산기.xlsx 내려받기</a>
+  </section>
+</main>
+<script>
+  // [과세표준 하한, 세율(%), 누진공제] — 엑셀 '기준값' 시트 B6:D13과 같음
+  const TABLE = [
+    [0, 6, 0],
+    [14000000, 15, 1260000],
+    [50000000, 24, 5760000],
+    [88000000, 35, 15440000],
+    [150000000, 38, 19940000],
+    [300000000, 40, 25940000],
+    [500000000, 42, 35940000],
+    [1000000000, 45, 65940000],
+  ];
+  const fmt = n => n.toLocaleString("ko-KR");
+  const $ = id => document.getElementById(id);
+  const input = $("base");
+
+  $("tbody").innerHTML = TABLE.map(([lo, r, d], i) =>
+    `<tr data-i="${i}"><td>${fmt(lo)}</td><td>${r}%</td><td>${fmt(d)}</td></tr>`).join("");
+
+  function calc() {
+    const digits = input.value.replace(/[^\d]/g, "");
+    document.querySelectorAll("#tbody tr").forEach(tr => tr.classList.remove("on"));
+    if (digits === "") {
+      $("err").textContent = "";
+      ["rate", "ded", "tax"].forEach(id => $(id).textContent = "–");
+      $("formula").textContent = "";
+      return;
+    }
+    const base = Number(digits);
+    if (!Number.isSafeInteger(base * 100)) { $("err").textContent = "금액이 너무 큽니다."; return; }
+    $("err").textContent = "";
+    let i = 0;
+    while (i + 1 < TABLE.length && base >= TABLE[i + 1][0]) i++;
+    const [, pct, ded] = TABLE[i];
+    // 정수 연산으로 원 미만 버림: floor(과세표준 × 세율 − 누진공제)
+    const tax = Math.floor(base * pct / 100) - ded;
+    $("rate").textContent = pct + "%";
+    $("ded").textContent = fmt(ded) + "원";
+    $("tax").textContent = fmt(tax) + "원";
+    $("formula").textContent = `${fmt(base)} × ${pct}% − ${fmt(ded)}`;
+    document.querySelector(`#tbody tr[data-i="${i}"]`).classList.add("on");
+  }
+
+  input.addEventListener("input", () => {
+    const digits = input.value.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+    const pos = input.value.length - input.selectionStart;
+    input.value = digits ? fmt(Number(digits)) : "";
+    const p = Math.max(0, input.value.length - pos);
+    input.setSelectionRange(p, p);
+    calc();
+  });
+  calc();
+</script>
+</body>
+</html>
