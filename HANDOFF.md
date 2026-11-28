@@ -1,11 +1,36 @@
 # HANDOFF
 
-## 현재 상태 (2026-11-28)
-- 엑셀 계산기 `산출세액계산기.xlsx` 완성: INDEX/MATCH로 세율·누진공제 조회, ROUNDDOWN으로 원 미만 버림. 기준값 시트에는 기본세율표만 남김.
-- 웹 계산기 `index.html` 완성: 엑셀과 같은 결과(14,000,001 → 840,000원, 123,456,789 → 27,769,876원 등) 확인.
-- GitHub: https://github.com/cho-kyeongseon/income-tax-calculator (main)
-- Vercel 프로젝트 income-tax-calculator 연결 완료. main에 푸시하면 자동 배포된다.
-- 엑셀 파일 이름은 `종합소득세 산출세액계산기.xlsx` (index.html 다운로드 링크도 이 이름).
+## 지금까지 한 작업 (2026-11-28)
+- 엑셀 계산기 `종합소득세 산출세액계산기.xlsx` 작성
+  - '산출세액계산기' 시트: B14 과세표준 입력(0 이상 정수만 허용), B15 세율·B16 누진공제는 INDEX/MATCH(근사 일치), B17 산출세액은 `ROUNDDOWN(B14*B15-B16,0)`으로 원 미만 버림.
+  - '기준값' 시트: 종합소득세 기본세율표(B6:D13, 소득세법 제55조, 2025년 귀속)만 남기고 나머지 표는 삭제.
+- 웹 계산기 `index.html` 작성: 엑셀과 같은 계산, 적용 구간 강조, 엑셀 파일 다운로드 링크.
+- GitHub 공개 저장소 생성, Vercel 프로젝트 `income-tax-calculator` 연결(main 푸시 시 자동 배포).
 
-## 다음에 할 일
-- 세법 개정 시 세율표 갱신(엑셀과 index.html 둘 다).
+## 현재 상태
+- 엑셀·웹 모두 완성, 알려진 오류 없음.
+- 검증한 값: 14,000,001 → 840,000원 / 60,000,000 → 8,640,000원 / 123,456,789 → 27,769,876원 / 1,234,567,891 → 489,615,550원.
+- 사이트: https://income-tax-calculator-sigma-inky.vercel.app
+- 저장소: https://github.com/cho-kyeongseon/income-tax-calculator (main)
+
+## 남은 일
+- 세법 개정 시 세율표 갱신.
+
+## 주의할 점
+- 세율표는 두 곳에 있다: 엑셀 '기준값' 시트 B6:D13과 `index.html`의 `TABLE`. 바꿀 때 둘 다 고친다.
+- 엑셀 세율표의 하한은 오름차순이어야 MATCH(…,1)이 맞게 동작한다.
+- 과세표준이 정확히 구간 경계(예: 14,000,000원)이면 세율 칸은 위 구간 세율로 보이지만 산출세액은 법과 같다(누진공제로 경계에서 세액이 이어짐).
+- 엑셀 파일 이름을 바꾸면 `index.html` 다운로드 링크(`href`)도 같이 바꾼다.
+- USB(exFAT)는 소유자 정보가 없어 다른 컴퓨터에서 Git이 거부할 수 있다. 그때 한 번 실행:
+  `git config --global --add safe.directory '<USB 드라이브>:/주말수업/종합소득세 과세표준 산출세액 계산기'`
+- 이 PC의 PowerShell 실행 정책 때문에 `npx` 대신 `npx.cmd`를 쓴다.
+- `.env.local`, `.vercel/`은 Vercel이 만든 로컬 설정으로 GitHub에 올리지 않는다.
+
+## 실행 방법
+- 웹: `index.html`을 브라우저로 열거나 위 사이트 주소로 접속. 빌드·설치 필요 없음(정적 페이지).
+- 엑셀: `종합소득세 산출세액계산기.xlsx`를 열고 '산출세액계산기' 시트 B14에 입력.
+- 배포: main에 푸시하면 Vercel이 자동 배포. 필요 도구는 Git, GitHub CLI(`gh`), Node.js(`npx.cmd vercel`).
+
+## 원본 자료 위치
+- 원본 기준값 파일: `C:\Users\seoil\Downloads\해인커피_실습자료_기준값.xlsx` (GitHub에 없음, 수정하지 않음).
+- 프로그램이 읽는 외부 경로는 없다. 웹 페이지는 같은 폴더의 엑셀 파일을 상대 경로로 링크한다.
