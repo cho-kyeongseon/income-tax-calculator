@@ -5,97 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>종합소득세 산출세액 계산기</title>
 <meta name="description" content="과세표준을 입력하면 종합소득세 기본세율표(소득세법 제55조)로 세율·누진공제·산출세액을 계산합니다.">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f6f5f1; --card: #ffffff; --text: #1f1f1c; --muted: #6b6a64;
-    --line: #e3e1da; --accent: #2f5d50; --accent-soft: #e6efeb; --input: #fffbea;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #161614; --card: #201f1d; --text: #ecebe6; --muted: #a09e96;
-      --line: #34332f; --accent: #7fc4ac; --accent-soft: #1f2d28; --input: #2a2820;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #161614; --card: #201f1d; --text: #ecebe6; --muted: #a09e96;
-    --line: #34332f; --accent: #7fc4ac; --accent-soft: #1f2d28; --input: #2a2820;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-    line-height: 1.55;
-  }
-  main { max-width: 640px; margin: 0 auto; padding: 40px 16px 56px; }
-  h1 { font-size: 1.55rem; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 28px; font-size: 0.95rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 18px; }
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
-  .field { display: flex; align-items: center; gap: 8px; }
-  input {
-    flex: 1; min-width: 0; font: inherit; font-size: 1.35rem; font-variant-numeric: tabular-nums;
-    text-align: right; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--input); color: var(--text);
-  }
-  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .unit { color: var(--muted); }
-  .err { color: #c0392b; font-size: 0.9rem; min-height: 1.3em; margin-top: 6px; }
-  dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 12px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline;
-    border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
-  .total span:first-child { font-weight: 700; }
-  .total span:last-child { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .formula { color: var(--muted); font-size: 0.88rem; margin-top: 10px; text-align: right; }
-  h2 { font-size: 1.05rem; margin: 0 0 12px; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.93rem; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
-  th:first-child, td:first-child { text-align: left; }
-  th { color: var(--muted); font-weight: 600; }
-  tr.on td { background: var(--accent-soft); font-weight: 700; }
-  .note { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
-  .dl { display: inline-block; text-decoration: none; background: var(--accent); color: var(--card);
-    padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+/* 모노톤 디자인 (홈페이지 폴더의 모노톤.md 기준, 10-1 가시성 보완 적용) */
+:root{
+  color-scheme:light dark;
+  --bg:   light-dark(#ffffff,#0b0b0b);
+  --ink:  light-dark(#000000,#f2f2f2);
+  --mute: light-dark(#555555,#ababab);
+  --line: light-dark(#e3e3e3,#262626);
+  --soft: light-dark(#f5f5f5,#151515);
+  --acc:  light-dark(#a4161a,#e0565a);
+  --sky:  light-dark(#1f8fd8,#5ec0f5);
+  --font:"Pretendard","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:400 16px/1.7 var(--font);letter-spacing:.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.strip{background:#000;color:#fff;text-align:center;font-size:13px;font-weight:600;letter-spacing:.24em;padding:8px 16px}
+main{max-width:1240px;margin:0 auto;padding:clamp(32px,5vw,72px) max(5vw,16px)}
+h1{font-size:clamp(32px,4.4vw,46px);font-weight:300;letter-spacing:.04em;line-height:1.3;margin:0 0 6px}
+.sub{color:var(--mute);font-size:14px;line-height:1.6;letter-spacing:.04em;margin:0 0 clamp(24px,4vw,40px)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px clamp(24px,3vw,40px);align-items:start}
+
+/* 구획: 밝은 회색 바탕 + 위 검은 선 */
+.card{background:var(--soft);border-top:1px solid var(--ink);padding:28px clamp(20px,3vw,36px) 32px}
+.card + .card,.cols + .card{margin-top:clamp(24px,3vw,40px)}
+h2{font-size:clamp(24px,2.6vw,30px);font-weight:400;letter-spacing:.16em;line-height:1.3;margin:0 0 20px;
+  border-left:4px solid var(--sky);padding-left:14px}
+
+/* 입력칸: 가장 중요한 입력이라 크게 */
+label{display:block;font-size:14px;font-weight:500;letter-spacing:.04em;margin:0 0 6px}
+.field{display:flex;align-items:center;gap:12px}
+input{flex:1;font:inherit;font-size:22px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right;
+  color:var(--ink);background:var(--bg);border:1px solid var(--line);border-bottom:1px solid var(--ink);border-radius:0;
+  padding:9px 12px;min-height:52px;transition:border-color .2s}
+input:focus{outline:none;border-color:var(--sky);border-bottom:2px solid var(--sky);padding-bottom:8px}
+.err{color:var(--acc);font-size:14px;line-height:1.6;margin-top:8px}
+.err:empty{display:none}
+
+/* 결과: 검은 패널 */
+.board{background:#000;color:#fff;border-top:4px solid #5ec0f5;padding:28px clamp(20px,3vw,36px)}
+.board .lbl{font-size:14px;letter-spacing:.08em;color:#ccc}
+.board .val{color:#5ec0f5;font-size:clamp(40px,4.6vw,60px);font-weight:400;line-height:1.1;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:10px}
+.board .formula{color:#ccc;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums;margin-top:12px}
+.board .formula:empty{display:none}
+.board dl{margin:20px 0 0;border-top:1px solid #2a2a2a}
+.board dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid #2a2a2a}
+.board dl div:last-child{border-bottom:0;padding-bottom:0}
+.board dt{font-size:14px;color:#ccc}
+.board dd{margin:0;font-size:19px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* 세율표: 적용 구간은 흑백 반전 */
+table{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;font-weight:400;letter-spacing:.04em;color:var(--mute);border-bottom-color:var(--ink)}
+td{letter-spacing:-.01em}
+td:last-child{font-weight:500}
+tbody tr:not(.on):hover td{background:var(--soft)}
+tr.on td{background:var(--ink);color:var(--bg);font-weight:600}
+tr.on td:nth-child(2){color:light-dark(#5ec0f5,#1f8fd8)}
+.note{color:var(--mute);font-size:14px;line-height:1.6;margin:18px 0 0}
+h2 + .note{margin:0 0 20px}
+
+.dl{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;background:var(--ink);color:var(--bg);
+  border:1px solid var(--ink);font-size:14px;font-weight:500;letter-spacing:.06em;text-decoration:none;transition:background .2s,border-color .2s}
+.dl:hover{background:var(--mute);border-color:var(--mute)}
+.dl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+footer{margin-top:clamp(24px,3vw,40px);padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;letter-spacing:.04em}
+
+@media (max-width:900px){.cols{grid-template-columns:1fr;gap:clamp(24px,3vw,40px)}}
+@media (max-width:600px){
+  .strip{letter-spacing:.14em}
+  h2{letter-spacing:.06em}
+  th,td{padding-inline:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  :root{color-scheme:light}
+  .strip{display:none}
+  .card,.board{background:#fff;color:#000}
+  .board{border:1px solid #000}
+  .board .lbl,.board .val,.board .formula,.board dt{color:#000}
+  h2{border-left-color:#000}
+  tr.on td,tr.on td:nth-child(2){background:#fff;color:#000;border-block:2px solid #000}
+}
 </style>
 </head>
 <body>
+<div class="strip">TAX &amp; ACCOUNTING TOOLKIT · SUNNY</div>
 <main>
   <h1>종합소득세 산출세액 계산기</h1>
-  <p class="sub">2025년 귀속 기본세율(소득세법 제55조) 기준 · 원 미만 버림</p>
+  <p class="sub">2025·2026년 귀속 기본세율(소득세법 제55조) 기준 · 원 미만 버림</p>
 
-  <section class="card">
-    <label for="base">과세표준</label>
-    <div class="field">
-      <input id="base" inputmode="numeric" autocomplete="off" value="60,000,000">
-      <span class="unit">원</span>
+  <div class="cols">
+    <div>
+      <section class="card">
+        <label for="base">과세표준</label>
+        <div class="field">
+          <input id="base" inputmode="numeric" autocomplete="off" value="60,000,000">
+          <span class="unit">원</span>
+        </div>
+        <div class="err" id="err"></div>
+      </section>
+
+      <section class="board" aria-live="polite">
+        <div class="lbl">산출세액</div>
+        <div class="val" id="tax">–</div>
+        <div class="formula" id="formula"></div>
+        <dl>
+          <div><dt>적용 세율</dt><dd id="rate">–</dd></div>
+          <div><dt>누진공제</dt><dd id="ded">–</dd></div>
+        </dl>
+      </section>
     </div>
-    <div class="err" id="err"></div>
-  </section>
 
-  <section class="card" aria-live="polite">
-    <dl>
-      <dt>적용 세율</dt><dd id="rate">–</dd>
-      <dt>누진공제</dt><dd id="ded">–</dd>
-      <div class="total"><span>산출세액</span><span id="tax">–</span></div>
-    </dl>
-    <div class="formula" id="formula"></div>
-  </section>
-
-  <section class="card">
-    <h2>종합소득세 기본세율표</h2>
-    <table>
-      <thead><tr><th>과세표준 하한</th><th>세율</th><th>누진공제</th></tr></thead>
-      <tbody id="tbody"></tbody>
-    </table>
-    <p class="note">엑셀의 INDEX·MATCH(근사 일치)와 같은 방식으로, 입력값 이하인 하한 중 가장 큰 구간을 적용합니다.</p>
-  </section>
+    <section class="card">
+      <h2>기본세율표</h2>
+      <table>
+        <thead><tr><th>과세표준 하한(초과)</th><th>세율</th><th>누진공제</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="note">하한을 초과하는 금액부터 그 구간의 세율을 적용합니다. 예: 14,000,000원까지는 6%, 14,000,001원부터 15%.</p>
+    </section>
+  </div>
 
   <section class="card">
     <h2>엑셀 계산기</h2>
-    <p class="note" style="margin:0 0 14px">같은 계산을 하는 엑셀 파일입니다. ‘산출세액계산기’ 시트의 B14에 과세표준을 입력하세요.</p>
+    <p class="note">같은 계산을 하는 엑셀 파일입니다. ‘산출세액계산기’ 시트의 B14에 과세표준을 입력하세요.</p>
     <a class="dl" href="종합소득세%20산출세액계산기.xlsx" download>엑셀 계산기 내려받기</a>
   </section>
+
+  <footer>법령 확인일: 2026년 12월 26일 · 소득세법 제55조 제1항(2026년 7월 1일 시행 법률 기준)</footer>
 </main>
 <script>
   // [과세표준 하한, 세율(%), 누진공제] — 엑셀 '기준값' 시트 B6:D13과 같음
@@ -109,6 +155,7 @@
     [500000000, 42, 35940000],
     [1000000000, 45, 65940000],
   ];
+  const MAX_BASE = 90000000000000; // 90조원: 이보다 크면 원 단위 계산이 부정확해질 수 있음
   const fmt = n => n.toLocaleString("ko-KR");
   const $ = id => document.getElementById(id);
   const input = $("base");
@@ -119,17 +166,17 @@
   function calc() {
     const digits = input.value.replace(/[^\d]/g, "");
     document.querySelectorAll("#tbody tr").forEach(tr => tr.classList.remove("on"));
-    if (digits === "") {
-      $("err").textContent = "";
+    const tooBig = Number(digits) > MAX_BASE;
+    $("err").textContent = tooBig ? "과세표준은 90조원 이하로 입력하세요." : "";
+    if (digits === "" || tooBig) {
       ["rate", "ded", "tax"].forEach(id => $(id).textContent = "–");
       $("formula").textContent = "";
       return;
     }
     const base = Number(digits);
-    if (!Number.isSafeInteger(base * 100)) { $("err").textContent = "금액이 너무 큽니다."; return; }
-    $("err").textContent = "";
     let i = 0;
-    while (i + 1 < TABLE.length && base >= TABLE[i + 1][0]) i++;
+    // 법은 '초과~이하' 구간이므로 하한과 같은 금액은 아래 구간
+    while (i + 1 < TABLE.length && base > TABLE[i + 1][0]) i++;
     const [, pct, ded] = TABLE[i];
     // 정수 연산으로 원 미만 버림: floor(과세표준 × 세율 − 누진공제)
     const tax = Math.floor(base * pct / 100) - ded;
@@ -143,7 +190,7 @@
   input.addEventListener("input", () => {
     const digits = input.value.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
     const pos = input.value.length - input.selectionStart;
-    input.value = digits ? fmt(Number(digits)) : "";
+    input.value = digits ? fmt(BigInt(digits)) : "";
     const p = Math.max(0, input.value.length - pos);
     input.setSelectionRange(p, p);
     calc();
