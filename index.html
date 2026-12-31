@@ -1,148 +1,220 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>종합소득세 산출세액 계산기</title>
 <meta name="description" content="과세표준을 입력하면 종합소득세 기본세율표(소득세법 제55조)로 세율·누진공제·산출세액을 계산합니다.">
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
-<style>
-/* 모노톤 디자인 (홈페이지 폴더의 모노톤.md 기준, 10-1 가시성 보완 적용) */
-:root{
-  color-scheme:light dark;
-  --bg:   light-dark(#ffffff,#0b0b0b);
-  --ink:  light-dark(#000000,#f2f2f2);
-  --mute: light-dark(#555555,#ababab);
-  --line: light-dark(#e3e3e3,#262626);
-  --soft: light-dark(#f5f5f5,#151515);
-  --acc:  light-dark(#a4161a,#e0565a);
-  --sky:  light-dark(#1f8fd8,#5ec0f5);
-  --font:"Pretendard","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
-}
-:root[data-theme="light"]{color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<!-- 디자인과 틀은 중소기업·세액공제 판단기와 같음. 원본은 홈페이지/판단기틀, 고친 뒤 적용.py 실행 -->
+<style id="sh-css">
+/* 판단기 틀 — 중소기업·세액공제 판단기의 디자인. 원본: 홈페이지/판단기틀/판단기틀.css (고치면 적용.py로 각 도구에 다시 넣는다) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#252b38,#dde2ec);--sub:light-dark(#4a5268,#a9b2cc);--zone:light-dark(#eff5ff,#182338);--line:light-dark(#c6d7f3,#334666);--co:#3a73d9;--lk:light-dark(#2a60c4,#9dc0ff);--ok:light-dark(#0b6b3a,#6fdca0);--no:light-dark(#b8150f,#ff9a92);--wait:light-dark(#8a5200,#ffc56b);--field:light-dark(#fff,#0f1626);--trk:light-dark(#d3e3fd,#294063);--thead:light-dark(#1d3b78,#22447f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:400 16px/1.7 var(--font);letter-spacing:.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
-.strip{background:#000;color:#fff;text-align:center;font-size:13px;font-weight:600;letter-spacing:.24em;padding:8px 16px}
-main{max-width:1240px;margin:0 auto;padding:clamp(32px,5vw,72px) max(5vw,16px)}
-h1{font-size:clamp(32px,4.4vw,46px);font-weight:300;letter-spacing:.04em;line-height:1.3;margin:0 0 6px}
-.sub{color:var(--mute);font-size:14px;line-height:1.6;letter-spacing:.04em;margin:0 0 clamp(24px,4vw,40px)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px clamp(24px,3vw,40px);align-items:start}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.3}h3{font-size:17px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--field);border-radius:4px;cursor:pointer}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+button.p,a.btn.p{background:var(--co);border-color:var(--co);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid light-dark(#0b0f1c,#fff);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+select option{background:light-dark(#fff,#0f1626);color:light-dark(#252b38,#dde2ec)}
+input:disabled,select:disabled{color:var(--sub);background:var(--zone)}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--co)}
+a{color:var(--lk)}small,.s{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:500;color:var(--sub);font-size:14px}
+td.num,th.num{text-align:right}
+.Y{color:var(--ok)}.N{color:var(--no)}.W{color:var(--wait)}
 
-/* 구획: 밝은 회색 바탕 + 위 검은 선 */
-.card{background:var(--soft);border-top:1px solid var(--ink);padding:28px clamp(20px,3vw,36px) 32px}
-.card + .card,.cols + .card{margin-top:clamp(24px,3vw,40px)}
-h2{font-size:clamp(24px,2.6vw,30px);font-weight:400;letter-spacing:.16em;line-height:1.3;margin:0 0 20px;
-  border-left:4px solid var(--sky);padding-left:14px}
+/* 상단 파란 띠: 제목, 예시·저장·새로 작성·파일 열기, 큰 결과, 설명 */
+#sh-head{background:var(--co);color:#fff}
+#sh-head .w{padding-block:22px 26px}
+.sh-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.sh-top h1{font-size:19px;font-weight:700;line-height:1.6;letter-spacing:0}.sh-top div{display:flex;flex-wrap:wrap;gap:8px}
+#sh-head button,#sh-head select{background:transparent;border-color:#ffffff80;color:#fff;font-size:15px;width:auto}#sh-head option{color:#000;background:#fff}
+#sh-head :focus-visible{outline-color:#fff}
+#sh-vd{font-size:clamp(32px,6vw,52px);line-height:1.1;font-weight:700;margin-top:22px}
+#sh-hm{margin-top:10px}#sh-hm:empty{display:none}#sh-hm button{margin-left:8px}
+#sh-head #sh-keep{background:#fff;color:#2557b3;border-color:#fff;font-weight:700}
+#sh-vs{max-width:68ch;margin-top:10px;min-height:3.2em}
+/* 요건별 판정 띠 */
+#sh-gates{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;border-top:1px solid #ffffff40}
+#sh-gates ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;padding:0;list-style:none}
+#sh-gates .w{padding-inline:0}
+#sh-gates li{padding:10px max(8px,1.4vw);border-right:1px solid #ffffff40;font-size:14px}#sh-gates li:last-child{border:0}
+#sh-gates li.good,#sh-gates li.bad{border-right-color:#c3cce6;border-bottom:2px solid #3a73d9}
+#sh-gates b{display:block;font-size:17px;line-height:1.3}
+#sh-gates li.bad{background:#fff;color:#a8322c}#sh-gates li.good{background:#fff;color:#0b6b3a}#sh-gates li.warn{background:#fff;color:#8a5200;border-right-color:#c3cce6;border-bottom:2px solid #3a73d9}
 
-/* 입력칸: 가장 중요한 입력이라 크게 */
-label{display:block;font-size:14px;font-weight:500;letter-spacing:.04em;margin:0 0 6px}
-.field{display:flex;align-items:center;gap:12px}
-input{flex:1;font:inherit;font-size:22px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-align:right;
-  color:var(--ink);background:var(--bg);border:1px solid var(--line);border-bottom:1px solid var(--ink);border-radius:0;
-  padding:9px 12px;min-height:52px;transition:border-color .2s}
-input:focus{outline:none;border-color:var(--sky);border-bottom:2px solid var(--sky);padding-bottom:8px}
-.err{color:var(--acc);font-size:14px;line-height:1.6;margin-top:8px}
-.err:empty{display:none}
+/* 왼쪽 메뉴 */
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100vh - 232px)}
+.side{background:var(--zone);border-right:1px solid var(--line)}
+.side table{font-size:15px}.side td,.side th{padding:0;border-bottom:1px solid var(--line)}.side th{padding:12px 16px}
+.side a{display:block;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.4}
+.side a span{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--sub)}.side a span:empty{display:none}
+.side a[aria-current]{background:var(--co);color:#fff}.side a[aria-current] span{color:#fff}
+.side .grp th{padding:16px 16px 6px;font-weight:700}
+.lawd{padding:16px;font-size:14px;line-height:1.5;color:var(--sub)}.lawd>*{display:block}.lawd b{color:var(--ink)}
 
-/* 결과: 검은 패널 */
-.board{background:#000;color:#fff;border-top:4px solid #5ec0f5;padding:28px clamp(20px,3vw,36px)}
-.board .lbl{font-size:14px;letter-spacing:.08em;color:#ccc}
-.board .val{color:#5ec0f5;font-size:clamp(40px,4.6vw,60px);font-weight:400;line-height:1.1;letter-spacing:-.01em;
-  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:10px}
-.board .formula{color:#ccc;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums;margin-top:12px}
-.board .formula:empty{display:none}
-.board dl{margin:20px 0 0;border-top:1px solid #2a2a2a}
-.board dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid #2a2a2a}
-.board dl div:last-child{border-bottom:0;padding-bottom:0}
-.board dt{font-size:14px;color:#ccc}
-.board dd{margin:0;font-size:19px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+/* 본문: 왼쪽 입력, 오른쪽 근거 */
+.vw{padding-block:26px 40px}.vw>h2,.vw section>h2{margin-bottom:6px}.vw>section+section,.vw>.two+section{margin-top:34px}
+.io{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding-block:28px}
+section.f{padding-block:0 28px}section.f>h2{margin-bottom:4px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+label.t{display:grid;gap:4px;font-size:15px;font-weight:500;align-content:start}label.t small{font-weight:400}
+label.c{display:flex;gap:10px;margin-top:12px;font-size:15px;line-height:1.5}
+.row{background:var(--zone);padding:14px;margin-top:12px;border-radius:4px}.row .g{margin-top:0}
+.row .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.row .h button{font-size:14px}
+.add{margin-top:12px}
+.asd{align-self:start}
+.asd>div{background:var(--zone);padding:18px;margin-bottom:14px;border-radius:4px}
+.why{margin:10px 0 0;padding:0;list-style:none}.why li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.why b{margin-right:6px}
+.bar{margin-top:14px;font-size:14px}.bar p{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trk{height:26px;background:var(--trk);position:relative;margin-top:4px}.trk i{display:block;height:100%;background:var(--co)}.trk i.o{background:light-dark(#e0645c,#e57a72)}.trk u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.sh-msg{min-height:1.6em;margin-top:8px}
+.kv{margin-top:14px}.kv th{width:11em;font-size:15px}.kv td{font-weight:500}.kv .big{font-size:22px;font-weight:700;line-height:1.3}
+.ul{margin:8px 0 0;padding-left:20px;font-size:15px}.ul li{margin-bottom:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:34px}
+.det{border-top:1px solid var(--line);padding:12px 0}.det summary{cursor:pointer;font-weight:700;min-height:32px}
+/* 강조: 결과 줄은 연한 파랑 + 굵게, 해당 줄은 파랑 반전, 넓은 표 머리는 남색 */
+tr.on td,tr.on th,tr.total td,tr.total th{background:var(--zone);font-weight:700;color:var(--ink)}tr.sub td,tr.sub th{font-size:14px;color:var(--sub)}tr.me td{background:var(--co);color:#fff}tr.off td{color:var(--sub)}
+.asd tr.on td,.asd tr.on th,.asd tr.total td,.asd tr.total th{background:var(--trk)}
+.dark thead th{background:var(--thead);color:#fff;font-size:15px}
+.band{background:var(--zone);padding-block:32px}.band.b{background:var(--bg)}.band h2{margin-bottom:6px}
+.law{columns:2 340px;gap:40px;padding-left:20px;font-size:15px;margin:14px 0 0}.law li{break-inside:avoid;margin-bottom:10px}
+/* 예전 도구에서 쓰던 이름 */
+:root{--mute:var(--sub);--soft:var(--zone);--acc:var(--no);--sky:var(--co)}
+.hint{font-size:14px;color:var(--sub);margin-top:6px}.warn:empty{display:none}
 
-/* 세율표: 적용 구간은 흑백 반전 */
-table{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums}
-th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-size:14px;font-weight:400;letter-spacing:.04em;color:var(--mute);border-bottom-color:var(--ink)}
-td{letter-spacing:-.01em}
-td:last-child{font-weight:500}
-tbody tr:not(.on):hover td{background:var(--soft)}
-tr.on td{background:var(--ink);color:var(--bg);font-weight:600}
-tr.on td:nth-child(2){color:light-dark(#5ec0f5,#1f8fd8)}
-.note{color:var(--mute);font-size:14px;line-height:1.6;margin:18px 0 0}
-h2 + .note{margin:0 0 20px}
+/* 저장 목록 */
+.lf{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:16px 0}
+#sh-lt .btns button{padding:0 12px;font-size:14px}#sh-lt .num{white-space:nowrap}
 
-.dl{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;background:var(--ink);color:var(--bg);
-  border:1px solid var(--ink);font-size:14px;font-weight:500;letter-spacing:.06em;text-decoration:none;transition:background .2s,border-color .2s}
-.dl:hover{background:var(--mute);border-color:var(--mute)}
-.dl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-
-footer{margin-top:clamp(24px,3vw,40px);padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6;letter-spacing:.04em}
-
-@media (max-width:900px){.cols{grid-template-columns:1fr;gap:clamp(24px,3vw,40px)}}
-@media (max-width:600px){
-  .strip{letter-spacing:.14em}
-  h2{letter-spacing:.06em}
-  th,td{padding-inline:10px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{
-  :root{color-scheme:light}
-  .strip{display:none}
-  .card,.board{background:#fff;color:#000}
-  .board{border:1px solid #000}
-  .board .lbl,.board .val,.board .formula,.board dt{color:#000}
-  h2{border-left-color:#000}
-  tr.on td,tr.on td:nth-child(2){background:#fff;color:#000;border-block:2px solid #000}
-}
+@media(min-width:1131px){.asd{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto}}
+@media(max-width:1130px){.io,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.shell{grid-template-columns:150px minmax(0,1fr)}.side a,.side th,.side .grp th{padding-inline:10px}}
+@media(max-width:600px){.shell{display:block}.side{border:0}.side thead{display:none}.side tbody{display:grid;grid-template-columns:1fr 1fr}.side tr{display:block}.side .grp{grid-column:1/-1}.side .grp th{display:block}.side td{display:block;height:100%}.side a{height:100%}
+.kv th{width:7.5em}.lf{grid-template-columns:1fr}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:left!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{:root{color-scheme:light}.side,.sh-top div,#sh-hm,#sh-gates,[data-keep],.noprint{display:none!important}.shell{display:block}#sh-head{background:#fff;color:#000}#sh-vs{min-height:0}.io{display:block}.asd{max-height:none;position:static}tr{break-inside:avoid}}
 </style>
-</head>
-<body>
-<div class="strip">TAX &amp; ACCOUNTING TOOLKIT · SUNNY</div>
-<main>
-  <h1>종합소득세 산출세액 계산기</h1>
-  <p class="sub">2025·2026년 귀속 기본세율(소득세법 제55조) 기준 · 원 미만 버림</p>
+<style>
+</style></head><body>
+<header id="sh-head"><div class="w">
+<div class="sh-top"><h1>종합소득세 산출세액 계산기</h1><div>
+<select id="sh-pre" aria-label="예시 불러오기"><option value="">예시 불러오기</option></select>
+<button type="button" id="sh-keep">목록에 저장</button><button type="button" id="sh-new">새로 작성</button><button type="button" id="sh-load">파일 열기</button><input type="file" id="sh-file" accept=".json" hidden></div></div>
+<p id="sh-hm" role="status"></p><p id="sh-vd" aria-live="polite">준비 중</p><p id="sh-vs"></p>
+</div></header>
+<div class="shell"><nav class="side" aria-label="메뉴"><table><thead><tr><th>메뉴</th></tr></thead><tbody>
+<tr><td><a href="#calc">산출세액 계산<span id="s-calc"></span></a></td></tr>
+<tr><td><a href="#excel">엑셀 계산기<span id="s-excel"></span></a></td></tr>
+<tr class="grp"><th scope="colgroup">모아 보기</th></tr>
+<tr><td><a href="#list">저장한 계산 목록<span id="s-list"></span></a></td></tr>
+</tbody></table><p class="lawd"><b>법령 확인 기준일</b><time datetime="2026-12-26">2026. 12. 26.</time><span>이후 개정된 내용은 반영되지 않았습니다.</span></p></nav>
+<div id="app">
+<div id="sh-gates" hidden><div class="w"><ol></ol></div></div>
+<div id="v-calc"><div class="w io"><div>
+<p class="s" id="sh-ex" style="margin-bottom:14px"></p>
+<section class="f"><h2>기본 정보</h2><div class="g">
+<label class="t">이름<input id="who" autocomplete="off"><small>목록에 저장할 때 씁니다</small></label>
+<label class="t">과세표준(원)<input id="base" class="num" inputmode="numeric" autocomplete="off"><small>종합소득금액에서 소득공제를 뺀 금액</small></label>
+</div><p class="s N" id="err" role="alert" style="margin-top:8px"></p></section>
+<section class="f"><h2>기본세율표</h2><p class="s">하한을 초과하는 금액부터 그 구간의 세율을 적용합니다. 예: 14,000,000원까지는 6%, 14,000,001원부터 15%.</p>
+<table style="margin-top:12px"><thead><tr><th>과세표준 하한(초과)</th><th class="num">세율</th><th class="num">누진공제</th></tr></thead><tbody id="tbody"></tbody></table></section></div>
+<aside class="asd" aria-label="계산 과정">
+<div><h2>계산 과정</h2><table style="margin-top:10px"><tbody>
+<tr><td>적용 세율</td><td class="num" id="rate"></td></tr><tr><td>누진공제</td><td class="num" id="ded"></td></tr><tr><td>계산식</td><td class="num" id="formula"></td></tr><tr class="on"><td>산출세액</td><td class="num" id="tax"></td></tr></tbody></table></div>
+<div data-keep></div></aside></div>
+<section class="band"><div class="w"><h2>근거와 한계</h2><ul class="law">
+<li><a href="https://www.law.go.kr/법령/소득세법/제55조">소득세법 제55조 제1항</a>: 종합소득 기본세율(2026년 7월 1일 시행 법률 기준)</li>
+<li>2025·2026년 귀속분에 적용합니다. 원 미만은 버립니다.</li>
+<li>세액공제·감면과 지방소득세는 계산하지 않습니다.</li></ul></div></section></div>
+<div id="v-excel" class="w vw" hidden><h2>엑셀 계산기</h2><p class="s">같은 계산을 하는 엑셀 파일입니다. ‘산출세액계산기’ 시트의 B14에 과세표준을 입력하세요.</p>
+<div class="btns" style="margin-top:14px"><a class="btn p" href="종합소득세%20산출세액계산기.xlsx" download>엑셀 계산기 내려받기</a></div></div>
+<div id="v-list" class="w vw" hidden></div>
+</div></div>
+<script id="sh-js">
+/* 판단기 틀 — 메뉴 이동, 예시 불러오기, 목록에 저장, 새로 작성, 파일 열기, 저장 목록. 원본: 홈페이지/판단기틀/판단기틀.js
+   Shell({key,file,noun,nameId,main,get,set,blank,ex,head,side,gates,cols,sum,keep,onview,draft,note})
+   화면은 <div id="v-메뉴이름">, 메뉴는 .side a[href="#메뉴이름"], 저장 목록은 <div id="v-list"> */
+function Shell(o){
+  const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+  const LK='sh-list-'+o.key,DK='sh-draft-'+o.key,noun=o.noun||'계산',views=[...document.querySelectorAll('.side a[href^="#"]')].map(a=>a.getAttribute('href').slice(1));
+  let recs=[],id=null,isEx=false,view=o.main,undo=null;
+  const read=()=>{try{const a=JSON.parse(localStorage.getItem(LK));return Array.isArray(a)?a:[]}catch{return[]}};
+  const write=a=>{localStorage.setItem(LK,JSON.stringify(a));recs=a};
+  recs=read();
+  const day=t=>{const d=new Date(t);return`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+  const say=(t,btns=[])=>{for(const e of[$('sh-hm'),...document.querySelectorAll('.sh-msg')])if(e)e.textContent=t;for(const[n,f]of btns){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=f;$('sh-hm').append(b)}};
+  const save=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name.replace(/[^\p{L}\p{N} ._-]/gu,'');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);say(a.download+' 저장을 요청했습니다.')};
+  const name=()=>($(o.nameId)?.value||'').trim();
 
-  <div class="cols">
-    <div>
-      <section class="card">
-        <label for="base">과세표준</label>
-        <div class="field">
-          <input id="base" inputmode="numeric" autocomplete="off" value="60,000,000">
-          <span class="unit">원</span>
-        </div>
-        <div class="err" id="err"></div>
-      </section>
+  /* 상단 단추 */
+  const pre=$('sh-pre');if(pre){pre.insertAdjacentHTML('beforeend',(o.ex||[]).map((e,i)=>`<option value="${i}">${E(e[0])}</option>`).join(''));pre.onchange=()=>{const v=pre.value;pre.value='';if(v==='')return;load(o.ex[v][1],null,true);say('');go(o.main)}}
+  function load(s,rid,ex){id=rid||null;isEx=!!ex;o.set(structuredClone(s));refresh()}
+  $('sh-new').onclick=()=>{undo=[o.get(),id,isEx];load(o.blank());say('새 양식입니다.',[['이전 입력 되돌리기',()=>{load(...undo);say('되돌렸습니다.')}]]);go(o.main);$(o.nameId)?.focus()};
+  const file=$('sh-file');$('sh-load').onclick=()=>file.click();
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;
+    try{const j=JSON.parse(await f.text());if(j.app!==o.key)throw 0;
+      if(Array.isArray(j.list)){let n=0;const a=read();for(const r of j.list){if(!r||typeof r.id!=='string'||!r.s||!Array.isArray(r.c))continue;const k=a.findIndex(x=>x.id===r.id);if(k>=0&&a[k].at>=r.at)continue;if(k>=0)a[k]=r;else a.push(r);n++}write(a);go('list');refresh();say(`백업에서 ${n}건을 불러왔습니다. 이미 있는 것은 더 최근 것을 남겼습니다.`);return}
+      if(!j.state)throw 0;load(j.state);go(o.main);say(f.name+' 파일을 불러왔습니다.')}
+    catch{say('이 도구에서 저장한 입력 파일이 아닙니다.')}};
+  const put=rid=>{const r={id:rid,at:Date.now(),n:name(),c:o.sum().map(String),s:o.get()};try{write([...read().filter(x=>x.id!==rid),r]);id=rid;isEx=false;refresh();say(`목록에 저장했습니다: ${r.n}`)}catch{say('목록에 저장하지 못했습니다. 입력 파일로 저장해 두고 다시 시도하세요.')}};
+  const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  $('sh-keep').onclick=()=>{const no=o.canSave?.();if(no){say(no);return}
+    if(!name()){say(`${o.nameLabel||'이름'}을(를) 넣어야 목록에 저장할 수 있습니다.`.replace('을(를)',jo(o.nameLabel||'이름')));go(o.main);$(o.nameId)?.focus();return}
+    if(id&&recs.some(x=>x.id===id))return put(id);const same=recs.find(x=>x.n===name());if(!same)return put(rid());
+    say('같은 이름이 이미 목록에 있습니다.',[['덮어쓰기',()=>put(same.id)],['따로 저장',()=>put(rid())]])};
+  const jo=w=>(w.charCodeAt(w.length-1)-44032)%28?'을':'를';
 
-      <section class="board" aria-live="polite">
-        <div class="lbl">산출세액</div>
-        <div class="val" id="tax">–</div>
-        <div class="formula" id="formula"></div>
-        <dl>
-          <div><dt>적용 세율</dt><dd id="rate">–</dd></div>
-          <div><dt>누진공제</dt><dd id="ded">–</dd></div>
-        </dl>
-      </section>
-    </div>
+  /* 결과 보관 */
+  document.querySelectorAll('[data-keep]').forEach(b=>{b.innerHTML='<h2>결과 보관</h2><p class="s" style="margin:4px 0 12px">입력 파일(.json)은 나중에 ‘파일 열기’로 다시 불러옵니다.</p><div class="btns"></div><p class="s sh-msg" role="status"></p>';
+    const add=(t,f,p)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=f;if(p)x.className='p';b.querySelector('.btns').append(x)};
+    (o.keep||[]).forEach(([t,f],i)=>add(t,f,!i));add('입력 파일 저장',saveIn,!(o.keep||[]).length);add('인쇄',()=>print())});
+  function saveIn(){save(`${o.file}_입력_${name()||'이름없음'}.json`,JSON.stringify({app:o.key,state:o.get()},null,1),'application/json')}
 
-    <section class="card">
-      <h2>기본세율표</h2>
-      <table>
-        <thead><tr><th>과세표준 하한(초과)</th><th>세율</th><th>누진공제</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-      <p class="note">하한을 초과하는 금액부터 그 구간의 세율을 적용합니다. 예: 14,000,000원까지는 6%, 14,000,001원부터 15%.</p>
-    </section>
-  </div>
+  /* 저장 목록 */
+  const cols=[o.nameLabel||'이름',...o.cols,'저장일',''];
+  if($('v-list')){$('v-list').innerHTML=`<h2>저장한 ${E(noun)} 목록</h2><p class="s">이 브라우저에 저장됩니다. 브라우저 기록을 지우면 함께 사라지니 ‘전체 백업 저장’으로 보관하세요.${o.note?' '+E(o.note):''}</p>
+  <div class="lf"><input type="search" id="sh-lq" placeholder="${E(o.nameLabel||'이름')} 찾기" aria-label="목록에서 찾기"><select id="sh-lo" aria-label="정렬"><option value="at">최근 저장순</option><option value="n">이름순</option></select></div>
+  <table class="stack" id="sh-lt"><thead><tr>${cols.map(c=>`<th>${E(c)}</th>`).join('')}</tr></thead><tbody></tbody></table>
+  <div class="btns" style="margin-top:18px"><button type="button" id="sh-csv">목록 엑셀용(.csv) 저장</button><button type="button" id="sh-bk">전체 백업 저장</button><button type="button" id="sh-rs">백업 불러오기</button></div>`;
+    $('sh-lq').oninput=$('sh-lo').oninput=list;$('sh-rs').onclick=()=>file.click();
+    $('sh-bk').onclick=()=>recs.length?save(`${o.file}_목록_백업.json`,JSON.stringify({app:o.key,list:recs},null,1),'application/json'):say('저장한 것이 없습니다.');
+    $('sh-csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&!/^-?[\d,.]+원?$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};save(`${o.file}_목록.csv`,'\ufeff'+[cols.slice(0,-1),...rows().map(r=>[r.n,...r.c,day(r.at)])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')};
+    $('sh-lt').onclick=e=>{const d=e.target.dataset,r=recs.find(x=>x.id===(d.op||d.rm));if(!r)return;
+      if(d.op){load(r.s,r.id);go(o.main);say(`열었습니다: ${r.n}`);return}
+      if(!d.ok){e.target.dataset.ok=1;e.target.textContent='한 번 더 눌러 삭제';e.target.classList.add('N');return}
+      write(read().filter(x=>x.id!==r.id));if(id===r.id)id=null;refresh();list();say(`삭제했습니다: ${r.n}`,[['되돌리기',()=>{write([...read(),r]);refresh();list();say('되돌렸습니다.')}]])}}
+  function rows(){const q=$('sh-lq').value.trim().toLowerCase();return recs.filter(r=>!q||r.n.toLowerCase().includes(q)).sort((a,b)=>$('sh-lo').value==='n'?a.n.localeCompare(b.n,'ko'):b.at-a.at)}
+  function list(){const R=rows();$('sh-lt').tBodies[0].innerHTML=R.map(r=>`<tr>${[`<b>${E(r.n)}</b>`,...r.c.map(E),day(r.at),`<div class="btns"><button type="button" data-op="${E(r.id)}">열기</button><button type="button" data-rm="${E(r.id)}">삭제</button></div>`].map((c,i)=>`<td data-l="${E(cols[i])}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}">${recs.length?'찾는 이름이 없습니다.':'아직 저장한 것이 없습니다. 위의 ‘목록에 저장’을 누르면 여기에 모입니다.'}</td></tr>`}
 
-  <section class="card">
-    <h2>엑셀 계산기</h2>
-    <p class="note">같은 계산을 하는 엑셀 파일입니다. ‘산출세액계산기’ 시트의 B14에 과세표준을 입력하세요.</p>
-    <a class="dl" href="종합소득세%20산출세액계산기.xlsx" download>엑셀 계산기 내려받기</a>
-  </section>
+  /* 메뉴 이동과 상단 표시 */
+  function show(){const k=location.hash.slice(1);view=views.includes(k)?k:o.main;for(const v of views){const e=$('v-'+v);if(e)e.hidden=v!==view;const a=document.querySelector(`.side a[href="#${v}"]`);v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+    if(view==='list')list();o.onview?.(view);refresh()}
+  function go(v){if(location.hash.slice(1)!==v)location.hash=v;show()}
+  addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+  document.querySelector('.side').addEventListener('click',e=>{if(e.target.closest('a'))say('')});
+  function refresh(){const[a,b]=view==='list'?[`저장한 ${noun} ${recs.length}건`,recs.length?'열어서 이어서 고치거나 엑셀용 파일로 저장할 수 있습니다.':'위의 ‘목록에 저장’을 누르면 여기에 모입니다.']:o.head(view);
+    $('sh-vd').textContent=a;$('sh-vs').textContent=b;const s={list:`${recs.length}건`,...o.side?.()};for(const k in s){const e=$('s-'+k);if(e)e.textContent=s[k]??''}
+    const g=$('sh-gates'),L=o.gates?.(view);if(g){g.hidden=!L;if(L)g.querySelector('ol').innerHTML=L.map(([n,t,c])=>`<li class="${c||''}">${E(n)}<b>${E(t)}</b></li>`).join('')}
+    const x=$('sh-ex');if(x){x.textContent=isEx?'예시 데이터입니다. 값을 고치거나 ‘새로 작성’으로 시작하세요.':'';x.hidden=!isEx}
+    if(o.draft!==false)try{localStorage.setItem(DK,JSON.stringify({id,isEx,s:o.get()}))}catch{}}
+  let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(refresh,0)};
+  const app=$('app');for(const t of['input','change','click','submit'])app.addEventListener(t,e=>{if(t==='input'&&e.target.id===o.nameId)isEx=false;if(view!=='list')later()});
 
-  <footer>법령 확인일: 2026년 12월 26일 · 소득세법 제55조 제1항(2026년 7월 1일 시행 법률 기준)</footer>
-</main>
+  let d=null;if(o.draft!==false)try{d=JSON.parse(localStorage.getItem(DK))}catch{}
+  try{if(d?.s){o.set(d.s);id=d.id;isEx=!!d.isEx}else throw 0}catch{if(o.ex?.length&&o.draft!==false){o.set(structuredClone(o.ex[0][1]));isEx=true}else if(o.draft!==false)o.set(o.blank())}
+  show();
+  return{say,refresh,go,save,saveIn,name};
+}
+</script>
 <script>
   // [과세표준 하한, 세율(%), 누진공제] — 엑셀 '기준값' 시트 B6:D13과 같음
   const TABLE = [
@@ -161,11 +233,11 @@ footer{margin-top:clamp(24px,3vw,40px);padding-top:18px;border-top:1px solid var
   const input = $("base");
 
   $("tbody").innerHTML = TABLE.map(([lo, r, d], i) =>
-    `<tr data-i="${i}"><td>${fmt(lo)}</td><td>${r}%</td><td>${fmt(d)}</td></tr>`).join("");
+    `<tr data-i="${i}"><td class="num" style="text-align:left">${fmt(lo)}</td><td class="num">${r}%</td><td class="num">${fmt(d)}</td></tr>`).join("");
 
   function calc() {
     const digits = input.value.replace(/[^\d]/g, "");
-    document.querySelectorAll("#tbody tr").forEach(tr => tr.classList.remove("on"));
+    document.querySelectorAll("#tbody tr").forEach(tr => tr.classList.remove("me"));
     const tooBig = Number(digits) > MAX_BASE;
     $("err").textContent = tooBig ? "과세표준은 90조원 이하로 입력하세요." : "";
     if (digits === "" || tooBig) {
@@ -184,7 +256,7 @@ footer{margin-top:clamp(24px,3vw,40px);padding-top:18px;border-top:1px solid var
     $("ded").textContent = fmt(ded) + "원";
     $("tax").textContent = fmt(tax) + "원";
     $("formula").textContent = `${fmt(base)} × ${pct}% − ${fmt(ded)}`;
-    document.querySelector(`#tbody tr[data-i="${i}"]`).classList.add("on");
+    document.querySelector(`#tbody tr[data-i="${i}"]`).classList.add("me");
   }
 
   input.addEventListener("input", () => {
@@ -195,7 +267,20 @@ footer{margin-top:clamp(24px,3vw,40px);padding-top:18px;border-top:1px solid var
     input.setSelectionRange(p, p);
     calc();
   });
-  calc();
+
+  // 판단기 틀 연결
+  const has = () => /\d/.test($("tax").textContent);
+  const shell = Shell({
+    key:"income-tax-calc", file:"종합소득세_산출세액", noun:"계산", nameId:"who", nameLabel:"이름", main:"calc",
+    ex:[["과세표준 6천만원", {who:"김하늘", base:"60,000,000"}], ["구간 경계(5천만원 이하)", {who:"이서준", base:"50,000,000"}], ["과세표준 2억원", {who:"박지우", base:"200,000,000"}]],
+    blank:() => ({who:"", base:""}),
+    get:() => ({who:$("who").value, base:input.value}),
+    set:s => { $("who").value = s.who || ""; input.value = s.base || ""; calc(); },
+    head:() => has() ? [`산출세액 ${$("tax").textContent}`, `과세표준 ${input.value}원에 세율 ${$("rate").textContent}를 곱하고 누진공제 ${$("ded").textContent}을 뺀 금액입니다.`] : ["과세표준을 넣으세요", "과세표준을 넣으면 기본세율 구간과 누진공제로 산출세액을 계산합니다."],
+    side:() => ({calc:has() ? $("tax").textContent : "입력 전"}),
+    gates:v => v === "calc" && has() ? [["과세표준", input.value + "원"], ["적용 세율", $("rate").textContent], ["누진공제", $("ded").textContent], ["산출세액", $("tax").textContent]] : null,
+    canSave:() => !has() && "과세표준을 넣어야 목록에 저장할 수 있습니다.",
+    cols:["과세표준", "세율", "산출세액"], sum:() => [input.value + "원", $("rate").textContent, $("tax").textContent]
+  });
 </script>
-</body>
-</html>
+</body></html>
